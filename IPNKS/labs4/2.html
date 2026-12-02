@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+
+        .card {
+            border: 1px solid black;
+            padding: 5px;
+            text-align: center;
+        }
+        .green {
+            background-color:green;
+        }
+        .yellow {
+            background-color:yellow;
+
+        }
+        .red {
+            background-color:red;
+
+        }
+    </style>
+</head>
+<body>
+<h1>Restaurant Inspection</h1>
+<h2>Register restaurant</h2>
+<div class="main">
+    <div>
+        <label for="name">Restaurant name:</label>
+        <input type="text" id="name">
+    </div>
+    <div>
+
+        <label for="name">Owner:</label>
+        <input type="text" id="owner">
+    </div>
+    <div>
+
+        <label for="name">City:</label>
+        <input type="text" id="city">
+    </div>
+    <div>
+
+        <label for="size">Size:</label>
+        <select id="size">
+            <option>small</option>
+            <option>large</option>
+        </select>
+    </div>
+    <button id="add">add restaurant</button>
+
+    <h1>Restaurants</h1>
+
+    <button id="inspect">Start inspection</button>
+</div>
+
+<div class="grid">
+
+</div>
+<script>
+    function validName(name) {
+        return !/[0-9#@]/.test(name);
+    }
+
+    let add = document.querySelector("#add");
+    let count = 0;
+    add.addEventListener("click", () => {
+        let name = document.querySelector("#name").value;
+        let owner = document.querySelector("#owner").value;
+        let city = document.querySelector("#city").value;
+        let size = document.querySelector("#size").value;
+        if (name === "" || owner === "" || city === "" || size === "") {
+            alert("fill all fields");
+            return;
+        }
+        if (!validName(name)) {
+            alert("invalid name");
+            return;
+        }
+        let restaurantNames = document.querySelectorAll(".restaurantName");
+        for (const restaurantName of restaurantNames) {
+            if (restaurantName.textContent === name) {
+                alert("restaurant with that name already exists");
+                return;
+            }
+        }
+        let grid = document.querySelector(".grid");
+        grid.innerHTML += `<div class="card">
+                            <p>Restaurant: <span class="restaurantName">${name}</span></p>
+                            <p>Owner: ${owner}</p>
+                            <p>City: ${city}</p>
+                            <p>Size: <span class="restaurantSize">${size}</span></p>
+                          </div>`
+        count++;
+    })
+
+    function colorRestaurants() {
+        let cards = document.querySelectorAll(".card");
+        for (const card of cards) {
+            let violations = card.querySelector(".violationCount").textContent;
+
+            card.classList.remove("green", "yellow", "red");
+            if (violations <= 3) {
+                card.classList.add("green");
+            } else if (violations <= 7) {
+                card.classList.add("yellow");
+            } else {
+                card.classList.add("red");
+            }
+        }
+    }
+    function setFine() {
+        let totalFine = 0;
+        let cards = document.querySelectorAll(".card");
+        for (const card of cards) {
+            let size = card.querySelector(".restaurantSize").textContent;
+            let violations = card.querySelector(".violationCount").textContent;
+            let amount = size === "large" ? violations*500 + 2000 : violations*500;
+            let fine = card.querySelector(".fine").textContent = amount;
+            totalFine+=amount;
+        }
+        document.querySelector("#totalFine").textContent = totalFine;
+    }
+    let inspect = document.querySelector("#inspect");
+    inspect.addEventListener("click", () => {
+        if (count < 3) {
+            return;
+        }
+        let main = document.querySelector(".main");
+        main.innerHTML=`<h1>total fine: <span id="totalFine"></span></h1>`
+        let cards = document.querySelectorAll(".card");
+        for (const card of cards) {
+            let violations = Math.floor(Math.random() * 11);
+            card.innerHTML += `<p>violations: <span class="violationCount">${violations}</span></p>
+                                <p>Fine: <span class="fine"></span></p>
+                                <button class="remove" onclick="removeViolation(this)">-1</button>
+                                <button class="close" onclick="deleteCard(this)">Close</button>`
+        }
+        setFine();
+        colorRestaurants();
+    })
+
+    function removeViolation(btn) {
+        let card = btn.closest(".card");
+        let current = card.querySelector(".violationCount").textContent;
+        card.querySelector(".violationCount").textContent = current - 1;
+        setFine();
+        colorRestaurants();
+    }
+    function deleteCard(btn) {
+        let card = btn.closest(".card");
+        card.remove();
+    }
+</script>
+</body>
+</html>

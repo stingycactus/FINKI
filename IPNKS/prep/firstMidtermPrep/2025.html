@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .grid {
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            width:50%;
+        }
+        #randomNumber {
+            border:1px solid black;
+            padding:20px 5px;
+            width:50px;
+            text-align: center;
+        }
+        .inputs {
+            margin:6px;
+        }
+        .inputs label {
+            display: inline-block;
+            width: 150px;
+        }
+        .cardGrid {
+            display:grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap:20px;
+        }
+        .card {
+            border: 1px solid black;
+            padding:5px;
+            margin:20px 0;
+        }
+        .green {
+            background-color:green;
+        }
+        .blue {
+            background-color:blue;
+        }
+    </style>
+</head>
+<body>
+<h1>Unlucky Numbers</h1>
+<div class="grid">
+    <div class="left">
+        <div class="inputs">
+            <label for="username">Username: </label>
+            <input type="text" id="username">
+        </div>
+        <div class="inputs">
+            <label for="amount">Amount: </label>
+            <input type="text" id="amount">
+        </div>
+        <div class="inputs">
+            <label for="lucky">Lucky number: </label>
+            <input type="text" id="lucky">
+        </div>
+        <div class="inputs">
+            <label for="rank">Rank: </label>
+            <select id="rank">
+                <option>above</option>
+                <option>below</option>
+            </select>
+        </div>
+        <button id="add">Add ticket</button>
+    </div>
+    <div class="right">
+        <button id="start">Start</button>
+        <p>Lucky number:</p>
+        <div id="randomNumber"></div>
+    </div>
+</div>
+
+<div class="cardGrid">
+
+</div>
+<script>
+    function invalidUsername(username) {
+        return /[^a-z02468]/.test(username);
+    }
+
+    let add = document.querySelector("#add");
+    add.addEventListener("click", () => {
+        let username = document.querySelector("#username").value;
+        let amount = document.querySelector("#amount").value;
+        let lucky = document.querySelector("#lucky").value;
+        let rank = document.querySelector("#rank").value;
+
+        if (username === "" || amount === "" || lucky === "" || rank === "") {
+            alert("fill out all inputs");
+            return;
+        }
+        if (invalidUsername(username)) {
+            alert("invalid username");
+            return;
+        }
+        if (isNaN(Number(amount))) {
+            alert("invalid amount");
+            return;
+        }
+        let cardGrid = document.querySelector(".cardGrid");
+        let colorClass = "green";
+        if (Number(lucky) % 2 !== 0) {
+            colorClass="blue"
+        }
+        cardGrid.innerHTML += `<div class="card ${colorClass}">
+                                    <p>Username: ${username}</p>
+                                    <p>Amount: <span class="cardAmount">${amount}</span></p>
+                                    <p>Number: <span class="luckyNum">${lucky}</span></p>
+                                    <p>Rank: <span class="cardRank">${rank}</span></p>
+                                </div>`
+    })
+    let start = document.querySelector("#start");
+    let count = 0;
+    start.addEventListener("click", () => {
+        let cards = document.querySelectorAll(".card");
+        if (count >= 3) return;
+
+        let randomNum = Math.floor(Math.random() * 100) + 1;   // no "randomNum = 18"
+        document.querySelector("#randomNumber").textContent = randomNum;
+
+        for (const card of cards) {
+            let cardLuckyNum = Number(card.querySelector(".luckyNum").textContent);
+            let rank = card.querySelector(".cardRank").textContent;
+            if (cardLuckyNum === randomNum) {
+                card.remove();
+                continue;                                       // skip the ±20
+            }
+            let amountEl = card.querySelector(".cardAmount");
+            if (randomNum > cardLuckyNum && rank === "above" || randomNum < cardLuckyNum && rank === "below") {
+                amountEl.textContent = Number(amountEl.textContent) - 20;
+            } else {
+                amountEl.textContent = Number(amountEl.textContent) + 20;
+            }
+        }
+        count++;
+
+        if (count === 3) {
+            let maxCard = null;
+            for (const card of document.querySelectorAll(".card")) {   // fresh list: removed cards are gone
+                if (maxCard === null || Number(card.querySelector(".cardAmount").textContent) > Number(maxCard.querySelector(".cardAmount").textContent)) {
+                    maxCard = card;
+                }
+            }
+            for (const card of document.querySelectorAll(".card")) {
+                if (card !== maxCard) card.remove();
+            }
+        }
+    })
+</script>
+</body>
+</html>

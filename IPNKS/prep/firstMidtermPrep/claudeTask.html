@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .inputs label {
+            display: inline-block;
+            width: 150px;
+        }
+
+        .inputs {
+            margin: 10px;
+        }
+
+        #error {
+            color: red;
+        }
+
+        .cardGrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .card {
+            padding: 5px;
+            border: 1px solid black;
+            text-align: center;
+        }
+
+        .green { background: lightgreen; }
+        .yellow { background: yellow; }
+        .red { background: salmon; }
+        .gold { border: 3px solid gold; }
+        .delivered { background: lightgray; }
+    </style>
+</head>
+<body>
+<h1>Package hub</h1>
+<div class="grid">
+    <div class="left">
+        <div class="inputs">
+            <label for="recipient">Recipient</label>
+            <input type="text" id="recipient">
+        </div>
+        <div class="inputs">
+            <label for="tracking">Tracking code</label>
+            <input type="text" id="tracking">
+        </div>
+        <div class="inputs">
+            <label for="weight">Weight (kg)</label>
+            <input type="text" id="weight">
+        </div>
+        <div class="inputs">
+            <label for="city">City</label>
+            <select id="city">
+                <option>Skopje</option>
+                <option>Bitola</option>
+                <option>Ohrid</option>
+            </select>
+        </div>
+        <div class="inputs">
+            <label>Delivery</label>
+            <input type="radio" name="delivery" value="Standard">Standard
+            <input type="radio" name="delivery" value="Express">Express
+        </div>
+        <div class="inputs">
+            <label for="fragile">Fragile</label>
+            <input type="checkbox" id="fragile">
+        </div>
+        <button id="add">Add package</button>
+    </div>
+    <div class="right">
+        <h2>In hub total: <span id="totalInHub">0</span> den</h2>
+        <h2>Average weight: <span id="averageWeight">0</span> kg</h2>
+        <h2>Per city: <span id="perCity"></span></h2>
+        <button id="sort">Sort by price</button>
+        <label for="filter">Filter:</label>
+        <input type="text" id="filter">
+        <button id="dispatch">Dispatch truck</button>
+        <h2>Dispatches: <span id="dispatches">0/3</span></h2>
+    </div>
+</div>
+
+<h1 id="error"></h1>
+
+<div class="cardGrid">
+
+</div>
+
+<div class="grid">
+    <div>
+        <h2>Delivered</h2>
+        <ul id="deliveredList"></ul>
+    </div>
+    <div>
+        <h2>Returned</h2>
+        <ul id="returnedList"></ul>
+    </div>
+</div>
+
+<script>
+    function checkName(name) {
+        return /^[a-zA-Z]+ [a-zA-Z]+$/.test(name);
+    }
+
+    function checkCodeFormat(code) {
+        return /^[A-Z]{2}-\d{4}-[A-Z]{2}$/.test(code);
+    }
+
+    function price(card) {
+        return Number(card.querySelector(".cardPrice").textContent);
+    }
+
+    function weight(card) {
+        return Number(card.querySelector(".cardWeight").textContent);
+    }
+
+    function inHub() {
+        return [...document.querySelectorAll(".card")].filter(c => !c.classList.contains("delivered"));
+    }
+
+    function update() {
+        let cards = inHub();
+        let total = 0;
+        let totalWeight = 0;
+        const perCity = {};
+        for (const card of cards) {
+            total += price(card);
+            totalWeight += weight(card);
+            let city = card.querySelector(".cardCity").textContent;
+            perCity[city] = (perCity[city] || 0) + 1;
+        }
+        document.querySelector("#totalInHub").textContent = total;
+        document.querySelector("#averageWeight").textContent = cards.length === 0 ? 0 : (totalWeight / cards.length).toFixed(1);
+        let parts = [];
+        for (const city in perCity) parts.push(`${city}: ${perCity[city]}`);
+        document.querySelector("#perCity").textContent = parts.join(", ");
+    }
+
+    let add = document.querySelector("#add");
+    add.addEventListener("click", () => {
+        let recipient = document.querySelector("#recipient").value;
+        let tracking = document.querySelector("#tracking").value;
+        let weight = document.querySelector("#weight").value;
+        let city = document.querySelector("#city").value;
+        let delivery = document.querySelector("input[name='delivery']:checked");
+        let fragile = document.querySelector("#fragile").checked;
+        let error = document.querySelector("#error");
+
+        if (recipient === "" || tracking === "" || weight === "" || city === "" || delivery === null) {
+            error.textContent = "fill out all fields!";
+            return;
+        }
+        if (!checkName(recipient)) {
+            error.textContent = "recipient must be exactly two words of letters";
+            return;
+        }
+        if (!checkCodeFormat(tracking)) {
+            error.textContent = "invalid tracking code format";
+            return;
+        }
+
+        const cityCodes = {Skopje: "SK", Bitola: "BT", Ohrid: "OH"};
+        if (tracking.slice(0, 2) !== cityCodes[city]) {
+            error.textContent = "tracking code does not match the city!";
+            return;
+        }
+
+        let w = Number(weight);
+        if (!Number.isInteger(w) || w < 1 || w > 50) {
+            error.textContent = "weight must be an integer from 1 to 50!";
+            return;
+        }
+
+        if ([...document.querySelectorAll(".cardCode")].some(x => x.textContent === tracking)) {
+            error.textContent = "card with that code already exists";
+            return;
+        }
+
+        error.textContent = "";
+        delivery = delivery.value;
+        let fragileText = "";
+        if (fragile) {
+            fragileText = ", Fragile";
+        }
+
+        let formattedName = recipient.split(" ").map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+
+        let p = 100 + 20 * w;
+        if (delivery === "Express") {
+            p *= 2;
+        }
+        if (fragile) {
+            p += 150;
+        }
+        let digits = tracking.slice(3, 7);
+        let golden = digits[0] === digits[1] && digits[0] === digits[2] && digits[0] === digits[3];
+        if (golden) {
+            p = 0;
+        }
+
+        let colorClass = "green";
+        if (w > 20) colorClass = "red";
+        else if (w > 5) colorClass = "yellow";
+
+        let cardGrid = document.querySelector(".cardGrid");
+        cardGrid.innerHTML += `<div class="card ${colorClass} ${golden ? "gold" : ""}">
+<p class="cardName">${formattedName}</p>
+<p class="cardCode">${tracking}</p>
+<p class="cardCity">${city}</p>
+<p><span class="cardWeight">${w}</span> kg, ${delivery}${fragileText}</p>
+<p>Price <span class="cardPrice">${p}</span></p>
+<p class="status"></p>
+<button onclick="moveLeft2(this)">&lt;&lt;</button><button onclick="moveLeft(this)">&lt;</button><button onclick="moveRight(this)">&gt;</button><button onclick="moveRight2(this)">&gt;&gt;</button>
+<br>
+<button class="deliver" onclick="deliverPackage(this)">Deliver</button><button class="return" onclick="returnPackage(this)">Return</button>
+</div>`;
+
+        document.querySelector("#recipient").value = "";
+        document.querySelector("#tracking").value = "";
+        document.querySelector("#weight").value = "";
+        document.querySelector("#city").selectedIndex = 0;
+        document.querySelector("input[name='delivery']:checked").checked = false;
+        document.querySelector("#fragile").checked = false;
+
+        filterCards();
+        update();
+    });
+
+    function moveLeft(btn) {
+        let card = btn.closest(".card");
+        let left = card.previousElementSibling;
+        if (left !== null) left.before(card);
+    }
+
+    function moveRight(btn) {
+        let card = btn.closest(".card");
+        let right = card.nextElementSibling;
+        if (right !== null) right.after(card);
+    }
+
+    function moveLeft2(btn) {
+        let card = btn.closest(".card");
+        let grid = card.closest(".cardGrid");
+        let i = [...grid.children].indexOf(card);
+        if (i >= 2) grid.children[i - 2].before(card);
+        else grid.prepend(card);
+    }
+
+    function moveRight2(btn) {
+        let card = btn.closest(".card");
+        let grid = card.closest(".cardGrid");
+        let kids = grid.children;
+        let i = [...kids].indexOf(card);
+        if (i <= kids.length - 3) kids[i + 2].after(card);
+        else grid.append(card);
+    }
+
+    function deliverPackage(btn) {
+        let card = btn.closest(".card");
+        card.classList.remove("green", "yellow", "red");
+        card.classList.add("delivered");
+        card.querySelector(".status").innerHTML = "<b>DELIVERED</b>";
+        card.querySelectorAll("button").forEach(b => b.disabled = true);
+        let code = card.querySelector(".cardCode").textContent;
+        let name = card.querySelector(".cardName").textContent;
+        document.querySelector("#deliveredList").innerHTML += `<li>${code} - ${name} - ${price(card)}</li>`;
+        update();
+    }
+
+    function returnPackage(btn) {
+        let card = btn.closest(".card");
+        let code = card.querySelector(".cardCode").textContent;
+        let name = card.querySelector(".cardName").textContent;
+        document.querySelector("#returnedList").innerHTML += `<li>${code} - ${name}</li>`;
+        card.remove();
+        update();
+    }
+
+    let sort = document.querySelector("#sort");
+    sort.addEventListener("click", () => {
+        let grid = document.querySelector(".cardGrid");
+        [...document.querySelectorAll(".card")]
+            .sort((a, b) => price(b) - price(a))
+            .forEach(c => grid.append(c));
+    });
+
+    function filterCards() {
+        let q = document.querySelector("#filter").value.toLowerCase();
+        for (const card of document.querySelectorAll(".card")) {
+            let text = (card.querySelector(".cardName").textContent + " " + card.querySelector(".cardCity").textContent).toLowerCase();
+            card.hidden = !text.includes(q);
+        }
+    }
+    document.querySelector("#filter").addEventListener("keyup", filterCards);
+
+    let dispatchCount = 0;
+    let dispatch = document.querySelector("#dispatch");
+    dispatch.addEventListener("click", () => {
+        if (dispatchCount === 3) return;
+        dispatchCount++;
+        let capacity = Math.floor(Math.random() * 31) + 10;
+        let loaded = 0;
+        for (const card of inHub()) {
+            if (loaded + weight(card) <= capacity) {
+                loaded += weight(card);
+                deliverPackage(card.querySelector(".deliver"));
+            }
+        }
+        document.querySelector("#dispatches").textContent = `${dispatchCount}/3, capacity: ${capacity} kg, loaded: ${loaded} kg`;
+        if (dispatchCount === 3) {
+            dispatch.disabled = true;
+            for (const card of inHub()) {
+                returnPackage(card.querySelector(".return"));
+            }
+        }
+    });
+</script>
+</body>
+</html>

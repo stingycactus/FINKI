@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        #title {
+            text-align: center;
+        }
+        .inputs {
+            margin-bottom: 6px;
+        }
+        .inputs label {
+            display: inline-block;
+            width: 150px;
+        }
+        .grid {
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:20px;
+            width:50%;
+        }
+        table {
+            border-collapse: collapse;
+            width:200px;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+<h1 id="title">Repair Service</h1>
+
+<div class="inputs">
+    <label for="name">Name and surname</label>
+    <input type="text" id="name">
+</div>
+
+<div class="inputs">
+    <label for="device">Device</label>
+    <input type="text" id="device">
+</div>
+
+<div class="inputs">
+    <label for="code">Repair code</label>
+    <input type="text" id="code">
+</div>
+
+<div class="inputs">
+    <label for="hours">Working hours</label>
+    <input type="text" id="hours">
+</div>
+
+<div class="inputs">
+    <label for="urgency">Urgency</label>
+    <select id="urgency">
+        <option>regular</option>
+        <option>urgent</option>
+    </select>
+</div>
+<button id="add">Add</button>
+<p id="unfinishedTotal">Unfinished repairs total: <b id="total"></b></p>
+
+<div class="grid">
+    <table id="regularTable">
+        <tr>
+            <th>Name</th>
+            <th>Device</th>
+            <th>Code</th>
+            <th>Hours</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </table>
+    <table id="urgentTable">
+        <tr>
+            <th>Name</th>
+            <th>Device</th>
+            <th>Code</th>
+            <th>Hours</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </table>
+</div>
+
+</body>
+<script>
+    function validateCode(code) {
+
+        return code.length === 8 && /^[0-9]{6}[A-Z]{2}/.test(code);
+    }
+    let add = document.querySelector("#add");
+    let unfinished = 0;
+    let total = document.querySelector("#total");
+    total.textContent = unfinished;
+    add.addEventListener("click", () => {
+        let name = document.querySelector("#name").value;
+        let device = document.querySelector("#device").value;
+        let code = document.querySelector("#code").value;
+        let hours = document.querySelector("#hours").value;
+        let urgency = document.querySelector("#urgency").value;
+        let tableBody = document.querySelector("#regularTable");
+        if (urgency === "urgent") {
+            tableBody = document.querySelector("#urgentTable");
+        }
+        if (name === "" || device === "" || code === "" || hours === "" || urgency === ""){
+            alert("fill out all fields");
+            return;
+        }
+        let codeCells = document.querySelectorAll(".tableCode");
+        for (const codeCell of codeCells) {
+            if (codeCell.textContent === code) {
+                alert("code already exists in table");
+                return;
+            }
+        }
+        if (!validateCode(code)) {
+            alert("invalid code");
+            return;
+        }
+        if (hours<=0) {
+            alert("invalid hours");
+            return;
+        }
+        let price = urgency === "urgent" ? 300 + hours * 500 + 400 : 300 + hours * 500;
+        unfinished+=price;
+        total.textContent = unfinished;
+        tableBody.innerHTML+=
+            `<td>${name}</td>
+            <td>${device}</td>
+            <td class="tableCode">${code}</td>
+            <td>${hours}</td>
+            <td class="price">${price}</td>
+            <td><button onclick="repaired(this)">Repaired</button></td>`
+    })
+
+    function repaired(btn) {
+        btn.closest("tr").style.background = "lightgreen";
+        unfinished-=btn.closest("tr").querySelector(".price").textContent;
+        total.textContent = unfinished;
+        btn.remove();
+    }
+</script>
+</html>

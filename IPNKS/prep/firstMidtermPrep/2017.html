@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .grid {
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+        }
+        .inputs {
+            margin:8px;
+        }
+        .inputs label {
+            display: inline-block;
+            width:200px;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid black;
+            padding:5px 20px;
+        }
+        #confirm {
+            margin-right:5px;
+        }
+    </style>
+</head>
+<body>
+<h1>Details</h1>
+<div class="grid">
+    <div class="left">
+        <div class="inputs">
+            <label for="name">Name</label>
+            <input type="text" id="name">
+        </div>
+        <div class="inputs">
+            <label for="index">Index</label>
+            <input type="text" id="index">
+        </div>
+        <div class="inputs">
+            <label for="phone">Phone</label>
+            <input type="text" id="phone">
+        </div>
+        <div class="inputs">
+            <label>Grade</label>
+            <input type="radio" name="grade" value="5">5
+            <input type="radio" name="grade" value="6">6
+            <input type="radio" name="grade" value="7">7
+            <input type="radio" name="grade" value="8">8
+            <input type="radio" name="grade" value="9">9
+            <input type="radio" name="grade" value="10">10
+        </div>
+        <div class="inputs">
+            <label for="session">Session</label>
+            <select id="session">
+                <option>January</option>
+                <option>June</option>
+                <option>September</option>
+            </select>
+        </div>
+        <button id="import">Import student</button>
+    </div>
+
+    <div class="right">
+        <h1>Revert history</h1>
+        <ul id="reverts">
+
+        </ul>
+    </div>
+</div>
+
+<h1>Students (average grade: <span id="avgGrade"></span>)</h1>
+<table id="table">
+    <tr>
+        <th>Name</th>
+        <th>Index</th>
+        <th>Phone</th>
+        <th>Grade</th>
+        <th>Session</th>
+        <th>Actions</th>
+    </tr>
+</table>
+
+<script>
+    let importBtn = document.querySelector("#import");
+    let total = 0;
+    function setAverage(grade) {
+        total+=Number(grade);
+        let avgEl = document.querySelector("#avgGrade");
+        let studentsCount = document.querySelectorAll(".studentRow").length;
+        console.log(studentsCount);
+        let avg = total / studentsCount;
+        console.log(avg);
+        console.log(total);
+        avgEl.textContent = (avg).toFixed(2);
+    }
+    importBtn.addEventListener("click", () => {
+        let name = document.querySelector("#name").value;
+        let index = document.querySelector("#index").value;
+        let phone = document.querySelector("#phone").value;
+        let formattedPhone = `${phone.substring(0, 3)}/${phone.substring(3,6)}-${phone.substring(6)}`;
+        console.log(formattedPhone);
+        let picked = document.querySelector('input[name="grade"]:checked');
+        let session = document.querySelector("#session").value;
+        if (name === "" || index === "" || phone === "" || picked === null || session === "") {
+            alert("Fill out all fields");
+            return;
+        }
+        picked = picked.value;
+        let table = document.querySelector("#table");
+        table.innerHTML+= `<tr class="studentRow">
+                                <td>${name}</td>
+                                <td class="index">${index}</td>
+                                <td>${formattedPhone}</td>
+                                <td class="grade">${picked}</td>
+                                <td>${session}</td>
+                                <td><button id="confirm" onclick="confirmClicked(this)">confirm</button><button id="revert" onclick="revertHistory(this)">revert</button></td>
+                            </tr>`
+        setAverage(picked);
+    })
+    function confirmClicked(btn) {
+        let tr = btn.closest("tr");
+        tr.style.backgroundColor = "green";
+        tr.querySelectorAll("button").forEach(b => b.disabled = true);
+    }
+    function revertHistory(btn) {
+        let tr = btn.closest("tr");
+        let reverts = document.querySelector("#reverts");
+        let index = tr.querySelector(".index").textContent;
+        let grade = tr.querySelector(".grade").textContent;
+        reverts.innerHTML += `<li>${index} - grade ${grade}</li>`
+        tr.remove();
+        setAverage(grade * -1);
+    }
+</script>
+</body>
+</html>
