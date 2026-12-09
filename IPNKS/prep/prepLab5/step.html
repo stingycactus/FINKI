@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <div id="container"></div>
+  <div id="container2"></div>
+  <script>
+    const months = ['Jan', 'Feb', 'Mar'];
+    const sales1  = [10, 15, 13];
+    const sales2 = [25, 30, 5];
+
+    // const trace = {
+    //   x: months,
+    //   y: sales,
+    //   type: 'bar'
+    // };
+    //
+    // const data = [trace];          // the array of traces
+    // const layout = {
+    //   title: "Sales per month",
+    //   xaxis: {title: {text: "Month"}},
+    //   yaxis: {title: {text: "Sales"}}
+    // }
+    // Plotly.newPlot('container', data, layout);
+
+    // const trace1 = {
+    //   x: months,
+    //   y: sales1,
+    //   type: 'scatter',
+    //   mode: 'lines',
+    //   name: 'Shop a'
+    // };
+    //
+    // const trace2 = {
+    //   x: months,
+    //   y: sales2,
+    //   type: 'scatter',
+    //   mode: 'lines',
+    //   name: 'Shop b',
+    // };
+    // const data = [trace1, trace2];
+    //
+    // Plotly.newPlot('container', data)
+
+    // const trace1 = {
+    //   x: months,
+    //   y: sales1,
+    //   type: 'bar',
+    //   name: 'Shop a'
+    // };
+    //
+    // const trace2 = {
+    //   x: months,
+    //   y: sales2,
+    //   type: 'scatter',
+    //   mode: 'lines+markers',
+    //   name: 'Shop b',
+    // };
+    // const data = [trace1, trace2];
+    //
+    // const layout = {
+    //   title: "Some title",
+    //   xaxis: {title: {text: "x text"}},
+    //   yaxis: {title: {text: "y text"}}
+    // }
+    //
+    // Plotly.newPlot('container', data, layout)
+
+    const fruits = ['Apples', 'Bananas', 'Cherries', 'Other'];
+    const amounts = [20, 30, 45, 5];
+
+    const pie = {
+      labels: fruits,
+      values: amounts,
+      type: "pie",
+    }
+    const data = [pie];
+    const layout = {
+      title: "Fruit share"
+    }
+    Plotly.newPlot("container", data, layout);
+
+    const trace1 = {
+      x: months,
+      y: sales1,
+      type: 'scatter',
+      mode: 'markers',
+      name: 'Shop a'
+    };
+
+    const trace2 = {
+      x: months,
+      y: sales2,
+      type: 'scatter',
+      mode: 'markers',
+      name: 'Shop b',
+    };
+
+    const layout2 = {
+      title: "Some title",
+      xaxis: {title: {text: "x text"}},
+      yaxis: {title: {text: "y text"}}
+    }
+
+    Plotly.newPlot('container2', [trace1, trace2], layout2)
+
+  </script>
+</body>
+</html>
