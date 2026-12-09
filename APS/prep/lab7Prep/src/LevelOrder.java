@@ -78,16 +78,32 @@ public class LevelOrder {
         queue.add(root);
         while (!queue.isEmpty()) {
             BNode<Integer> node = queue.poll();
-            System.out.print(node.info + " ");
+            System.out.printf("%s ", node.info);
             if (node.left != null) queue.add(node.left);
             if (node.right != null) queue.add(node.right);
         }
-        System.out.println();
     }
 
     // exercise: rewrite with the levelSize snapshot loop
     static void levelStats(BNode<Integer> root) {
         // TODO: print level count (4), widest level (3),
+        Queue<BNode<Integer>> queue = new ArrayDeque<>();
+        queue.add(root);
+        int levelCount = 0;
+        int widestLevel = 0;
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();
+            for (int i = 0; i < levelSize; i++) {
+                BNode<Integer> node = queue.poll();
+                if (i == levelSize - 1) System.out.println(node.info);
+                if (node.left != null) queue.add(node.left);
+                if (node.right != null) queue.add(node.right);
+            }
+            levelCount++;
+            widestLevel = Math.max(widestLevel, levelSize);
+            System.out.println(levelCount);
+            System.out.println(widestLevel);
+        }
         // then the last node of each level: 10, 20, 30, 6 (one per line)
     }
 
