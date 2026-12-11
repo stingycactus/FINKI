@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Streaming Registration</title>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <style>
+        .inputs { margin: 6px 0; }
+        .actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+        #progress { width: 250px; height: 20px; }
+        input.invalid { outline: 2px solid red; }
+        #message { color: green; }
+        #message.error { color: red; }
+    </style>
+</head>
+<body>
+
+<h2>General data</h2>
+<div class="inputs"><input type="text" id="username" placeholder="Username" required></div>
+<div class="inputs"><input type="email" id="email" placeholder="Email" required></div>
+<div class="inputs"><input type="password" id="password" placeholder="Password" required></div>
+<div class="inputs"><input type="password" id="confirmPassword" placeholder="Confirm password" required></div>
+
+<h2>Personal data</h2>
+<div class="inputs"><input type="text" id="firstName" placeholder="First name"></div>
+<div class="inputs"><input type="text" id="lastName" placeholder="Last name"></div>
+<div class="inputs"><input type="text" id="birth" placeholder="Date of birth" required></div>
+<div class="inputs">
+    <label><input type="radio" name="gender" value="male"> Male</label>
+    <label><input type="radio" name="gender" value="female"> Female</label>
+</div>
+
+<h2>Movie categories</h2>
+<div class="inputs" id="categories">
+    <label><input type="checkbox" name="category" value="Action"> Action</label>
+    <label><input type="checkbox" name="category" value="Animation"> Animation</label>
+    <label><input type="checkbox" name="category" value="Comedy"> Comedy</label>
+    <label><input type="checkbox" name="category" value="Crime"> Crime</label>
+    <label><input type="checkbox" name="category" value="Drama"> Drama</label>
+    <label><input type="checkbox" name="category" value="Fantasy"> Fantasy</label>
+    <label><input type="checkbox" name="category" value="Musical"> Musical</label>
+    <label><input type="checkbox" name="category" value="Romance"> Romance</label>
+    <label><input type="checkbox" name="category" value="Horror"> Horror</label>
+    <label><input type="checkbox" name="category" value="Sci-Fi"> Sci-Fi</label>
+    <label><input type="checkbox" name="category" value="Thriller"> Thriller</label>
+</div>
+
+<div class="actions">
+    <button id="register">Register</button>
+    <div id="progress"></div>
+    <span id="percent">0%</span>
+</div>
+<p id="message"></p>
+
+<script>
+    $(document).ready(function () {
+        // 1. datepicker on #birth
+        const $birth = $("#birth");
+        $birth.datepicker({
+            changeYear: true,
+            yearRange: "1950:2026"
+        });
+
+        // 2. progressbar on #progress
+        const $progress = $("#progress");
+        $progress.progressbar({
+            value: 0
+        });
+
+        // 3. updateProgress() on input/change
+        function updateProgress() {
+            const $fields = $("#username, #email, #password, #confirmPassword, #firstName, #lastName, #birth");
+            let totalCompleted = 0;
+            for (const field of $fields) {
+                if (field.value.trim() !== "") {
+                    totalCompleted++;
+                }
+            }
+            if ($("input[name=gender]:checked").length === 1) {
+                totalCompleted++;
+            }
+            if ($("input[name=category]:checked").length > 0) {
+                totalCompleted++;
+            }
+            const percent = totalCompleted / ($fields.length + 2) * 100;
+            $progress.progressbar({
+                value: percent
+            });
+            $("#percent").text(percent.toFixed(0) + "%");
+        }
+
+        $("input").on("input change", updateProgress);
+        updateProgress();
+
+        // 4. click on #register
+        const $message = $("#message");
+
+        function checkPasswords($password, $confirmPassword) {
+            return $password.val() !== "" && $confirmPassword.val() !== "" && $password.val() === $confirmPassword.val();
+        }
+
+        function validate() {
+            $("input").removeClass("invalid");
+            $message.removeClass("error").text("");
+
+            const errors = [];
+
+            // required fields
+            const $required = $("input[required]");
+            let empty = 0;
+            for (const field of $required) {
+                if (field.value.trim() === "") {
+                    empty++;
+                    field.classList.add("invalid");
+                }
+            }
+            if (empty > 0) {
+                errors.push("Required fields missing: " + empty + ".");
+            }
+
+            // email (only check the format when something was typed)
+            const $email = $("#email");
+            if ($email.val().trim() !== "" && !$email.val().includes("@")) {
+                $email.addClass("invalid");
+                errors.push("Enter a valid email address.");
+            }
+
+            // passwords (only report a mismatch when both are filled)
+            const $password = $("#password");
+            const $confirmPassword = $("#confirmPassword");
+            if (!checkPasswords($password, $confirmPassword)) {
+                $confirmPassword.addClass("invalid");
+                if ($password.val() !== "" && $confirmPassword.val() !== "") {
+                    errors.push("Passwords do not match.");
+                }
+            }
+
+            if (errors.length > 0) {
+                $message.addClass("error").text(errors.join(" "));
+                return;
+            }
+
+            // success
+            let categories = "";
+            for (const checkbox of $("input[name=category]:checked")) {
+                categories += checkbox.value + " ";
+            }
+            if (categories === "") {
+                categories = "none";
+            }
+            const username = $("#username").val();
+            $message.text("Registered! Username: " + username + ". Categories: " + categories);
+        }
+
+        $("#register").on("click", validate);
+    });
+</script>
+
+</body>
+</html>

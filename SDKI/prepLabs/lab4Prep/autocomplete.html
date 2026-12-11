@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Autocomplete with categories</title>
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+  <style>
+    body { font-family: sans-serif; }
+    #description { margin-top: 12px; padding: 8px; border: 1px dotted gray; width: 300px; min-height: 40px; }
+  </style>
+</head>
+<body>
+
+<label for="search">Search products: </label>
+<input id="search" placeholder="Type Product...">
+<p id="description"></p>
+
+<script>
+  $(document).ready(function () {
+    const items = [
+      { label: "Product1", category: "Trousers", desc: "Black trousers" },
+      { label: "Product2", category: "Trousers", desc: "Grey trousers" },
+      { label: "Product3", category: "Jeans", desc: "Slim blue jeans" },
+      { label: "Product4", category: "Jeans", desc: "Wide jeans" },
+      { label: "Product5", category: "Jeans", desc: "Ripped jeans" },
+      { label: "Product6", category: "Dress", desc: "Red dress" },
+      { label: "Product7", category: "Dress", desc: "Summer dress" },
+      { label: "Product8", category: "Dress", desc: "Evening dress" },
+      { label: "Product9", category: "Dress", desc: "Wedding dress" }
+    ];
+
+    // 1. autocomplete on #search with items as the source
+    const $search = $("#search");
+    $search.autocomplete(
+            {
+              source: items,
+              select: function (event, ui) {
+                $("#description").text(ui.item.desc);
+              }
+            }
+    )
+    // 2. bold category heading above each group of suggestions
+    // 3. when a suggestion is picked, show its desc in #description
+    $("#search").autocomplete("instance")._renderMenu = function (ul, items) {
+      let currentCategory = "";
+      for (const item of items) {
+        if (item.category !== currentCategory) {
+          ul.append("<li><b>" + item.category + "</b></li>");
+          currentCategory = item.category;
+        }
+        this._renderItemData(ul, item);
+      }
+    };
+  });
+</script>
+
+</body>
+</html>

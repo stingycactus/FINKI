@@ -54,6 +54,35 @@ public class SortedValues {
     }
 
     public static void main(String[] args) {
-        
+        Scanner in = new Scanner(System.in);
+        int n = Integer.parseInt(in.nextLine());
+        int value = Integer.parseInt(in.nextLine());
+        BTree<Integer> tree = new BTree<>();
+        tree.makeRoot(value);
+        Map<Integer, BNode<Integer>> nodes = new HashMap<>();
+        nodes.put(value, tree.root);
+        for (int i = 0; i < n - 1; i++) {
+            String line = in.nextLine();
+            String[] parts = line.trim().split("\\s+");
+            int upper = Integer.parseInt(parts[0]);
+            int lower = Integer.parseInt(parts[1]);
+            String side = parts[2];
+            int where = side.equals("L") ? BNode.LEFT : BNode.RIGHT;
+            BNode<Integer> lowerNode = tree.addChild(nodes.get(upper), where, lower);
+            nodes.put(lower, lowerNode);
+        }
+        List<Integer> values = new ArrayList<>();
+        collect(tree.root, values);
+        Collections.sort(values);
+        StringBuilder out = new StringBuilder();
+        for (int value : values) out.append(out.length() == 0 ? "" : " ").append(value);
+        System.out.println(out);
+    }
+
+    static void collect(BNode<Integer> node, List<Integer> values) {
+        if (node == null) return;
+        values.add(node.info);
+        collect(node.left, values);
+        collect(node.right, values);
     }
 }

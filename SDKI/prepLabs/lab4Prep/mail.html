@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mail client - direct selection</title>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <style>
+        body { font-family: sans-serif; }
+        table { border-collapse: collapse; margin-top: 10px; }
+        td { padding: 6px 12px; border-bottom: 1px solid #ccc; }
+        .selected { background: lightgray; }
+        #info { color: red; }
+    </style>
+</head>
+<body>
+
+<button id="delete">Delete</button>
+<button id="restore">Restore</button>
+<span id="info"></span>
+
+<table>
+    <tr id="mail0"><td><input type="checkbox" value="0"></td><td>Ana</td><td>Meeting tomorrow</td></tr>
+    <tr id="mail1"><td><input type="checkbox" value="1"></td><td>Boris</td><td>Lab results</td></tr>
+    <tr id="mail2"><td><input type="checkbox" value="2"></td><td>Cveta</td><td>Invoice</td></tr>
+    <tr id="mail3"><td><input type="checkbox" value="3"></td><td>Dime</td><td>Weekend plans</td></tr>
+    <tr id="mail4"><td><input type="checkbox" value="4"></td><td>Elena</td><td>Project update</td></tr>
+    <tr id="mail5"><td><input type="checkbox" value="5"></td><td>Filip</td><td>Re: homework</td></tr>
+    <tr id="mail6"><td><input type="checkbox" value="6"></td><td>Gjorgji</td><td>Newsletter</td></tr>
+</table>
+
+<script>
+    $(document).ready(function () {
+        // 1. ticking a checkbox highlights its row (class "selected"), unticking removes it
+        $("input[type='checkbox']").on("change", function () {
+            const row = this.closest("tr");
+            row.classList.toggle("selected", this.checked);
+        });
+        // 2. Delete hides the selected rows; if none are selected, show "No mails selected" in #info
+        $("#delete").on("click", function () {
+            const $selected = $(".selected");
+            if ($selected.length === 0) {
+                $("#info").text("No mails selected");
+            } else {
+                $("#info").text("");
+                $selected.hide();
+            }
+        });
+
+        // 3. Restore shows the deleted rows again
+        $("#restore").on("click", function () {
+            $(".selected").show();
+        });
+    });
+</script>
+
+</body>
+</html>

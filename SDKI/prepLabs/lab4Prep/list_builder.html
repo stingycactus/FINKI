@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>List builder</title>
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+  <style>
+    body { font-family: sans-serif; }
+    ul { display: inline-block; vertical-align: top; width: 200px; min-height: 40px; list-style: none; padding: 0; border: 1px solid #aaa; cursor: pointer; }
+    li { margin: 5px; padding: 5px; border: 1px solid gray; }
+    .ui-selecting { background: lightyellow; }
+    .ui-selected { background: lightcoral; }
+    #buttons { display: inline-flex; flex-direction: column; gap: 6px; vertical-align: top; margin: 0 8px; }
+  </style>
+</head>
+<body>
+
+<ul id="source" class="selectable">
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+  <li>Item 4</li>
+  <li>Item 5</li>
+</ul>
+
+<div id="buttons">
+  <button id="add">&gt;</button>
+  <button id="remove">&lt;</button>
+  <button id="addAll">&gt;&gt;</button>
+  <button id="removeAll">&lt;&lt;</button>
+</div>
+
+<ul id="dest" class="selectable">
+  <li>Item 6</li>
+</ul>
+
+<script>
+  $(document).ready(function () {
+    $(".selectable").selectable();
+
+    $("#add").on("click", function () {
+      $("#source .ui-selected").appendTo("#dest").removeClass("ui-selected");
+    });
+    $("#remove").on("click", function () {
+      $("#dest .ui-selected").appendTo("#source").removeClass("ui-selected");
+    });
+    $("#addAll").on("click", function () {
+      $("#source li").appendTo("#dest").removeClass("ui-selected");
+    });
+    $("#removeAll").on("click", function () {
+      $("#dest li").appendTo("#source").removeClass("ui-selected");
+    });
+  });
+</script>
+
+</body>
+</html>
