@@ -1,6 +1,6 @@
 # APS: Lab 7, part B (binary trees)
 
-Four tasks on the same binary tree. Each has its own class in `src` that contains only the tree (`BNode` and `BTree`, as static nested classes) and an empty `main`:
+Five tasks on the same binary tree. Each has its own class in `src` that contains only the tree (`BNode` and `BTree`, as static nested classes) and an empty `main`:
 
 | Task | Class |
 |---|---|
@@ -8,6 +8,7 @@ Four tasks on the same binary tree. Each has its own class in `src` that contain
 | 2. Strictly increasing | `StrictlyIncreasing` |
 | 3. Leaves and one-child nodes | `CountLeavesOneChild` |
 | 4. Sorted values | `SortedValues` |
+| 5. Path to the main router (your part B task) | `PathToRouter` |
 
 The tasks use the same input format. In every task: the first line is the number of nodes `N`, the second line is the root, and each of the next `N-1` lines is `upper lower side`. Node `lower` is the left child of `upper` if `side` is `L`, or the right child if `side` is `R` (`upper` has always been mentioned before).
 
@@ -130,3 +131,19 @@ Result:
 ```
 1 3 6 8 15 20
 ```
+
+---
+
+## Task 5: path to the main router (data centre network, names)
+
+A data centre network is organised hierarchically: the main (core) router is at the top, at most two devices (left and right) can be connected under each device, and devices with nothing connected under them are servers.
+
+When a server sends data out of the data centre, the data goes up device by device to the main router. For each of Q requests (a device name), print how many hops it is to the main router and which devices the data passes through.
+
+**Input:** The first line contains the number of devices N. The second line contains the name of the main router. Each of the next N-1 lines contains `upper lower side`: device `lower` is connected under device `upper`, on the left (`L`) or right (`R`) side. Device `upper` has always been mentioned before. Device names are unique (no spaces). Then the number of requests Q is given, followed by Q lines, each with one device name.
+
+**Output:** For each request, on its own line: the number of hops to the main router, then the names of the devices on the path, starting with the given device and ending with the main router, all separated by spaces.
+
+**Explanation of the first test case:** From `H` the data goes to `I`, then `G`, then `F`: that is 3 hops, so print `3 H I G F`. From `E` it goes to `D`, then `F`: `2 E D F`. The main router `F` itself is 0 hops away: `0 F`.
+
+(The full input of the example was not copied, only its explanation, so the outputs are `3 H I G F`, `2 E D F` and `0 F`.)

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .title {
+            background-color:lightgray;
+        }
+        .topgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width:80%;
+            gap: 20px;
+        }
+        .box {
+            padding: 5px;
+            margin: 0;
+            border: 1px solid black;
+        }
+        .title {
+            padding:0;
+            margin: 0;
+        }
+        .inputs {
+            margin:6px;
+        }
+        .inputs label {
+            display: inline-block;
+            width:150px;
+        }
+        .bottomgrid {
+            display: grid;
+            width:80%;
+            grid-template-columns: 2fr 1fr 2fr;
+        }
+        .buttons {
+            display:flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap:5px;
+        }
+        .buttons button {
+            padding: 5px 2px;
+            width: 100px;
+        }
+        #buy {
+            padding: 5px 25px;
+            height:40px;
+            width:100px;
+            color:white;
+            margin-top:25px;
+            background-color: green;
+        }
+        .ui-selected{
+            background-color: lightcoral;
+        }
+        .ui-selecting{
+            background-color: lightyellow;
+        }
+        #progress {
+            display:inline-block;
+            width:80%
+        }
+        .redBorder {
+            border: 5px solid red;
+        }
+    </style>
+    <script src="../../jquery/jquery.js"></script>
+    <script src="../../jquery/jquery-ui.js"></script>
+    <link rel="stylesheet" href="../../jquery/jquery-ui.css">
+</head>
+<body>
+<div class="topgrid">
+    <div class="box">
+        <div class="title">
+            <h1>Podatoci za kupuvacot</h1>
+        </div>
+
+        <div class="inputs">
+            <label for="name">Ime i prezime *</label>
+            <input type="text" id="name" placeholder="ime prezime" required>
+        </div>
+        <div class="inputs">
+            <label for="email">E-posta *</label>
+            <input type="text" id="email" placeholder="ime@prezime" required>
+        </div>
+        <div class="inputs">
+            <label for="username">Korisnicko Ime *</label>
+            <input type="text" id="username" placeholder="korisnicko ime" required>
+        </div>
+        <div class="inputs">
+            <label for="phoneNumber">Telefonski broj</label>
+            <input type="text" id="phoneNumber" placeholder="07X XXX XXX">
+        </div>
+    </div>
+    <div class="box">
+        <div class="title">
+            <h1>Baraj film</h1>
+        </div>
+        <div>
+            <input type="text" id="search">
+        </div>
+    </div>
+</div>
+<div class="bottomgrid">
+    <div class="box">
+        <div class="title">
+            <h1>Dostapni filmovi</h1>
+        </div>
+        <table id="source" class="selectable">
+            <tr id="1">
+                <td><input type="checkbox" value="1"></td>
+                <td>Kum</td>
+            </tr>
+            <tr id="2">
+                <td><input type="checkbox" value="2"></td>
+                <td>Forest Gamp</td>
+            </tr>
+            <tr id="3">
+                <td><input type="checkbox" value="3"></td>
+                <td>Begstvo od sosenk</td>
+            </tr>
+            <tr id="4">
+                <td><input type="checkbox" value="4"></td>
+                <td>Pocetok</td>
+            </tr>
+            <tr id="5">
+                <td><input type="checkbox" value="5"></td>
+                <td>Interstelar</td>
+            </tr>
+            <tr id="6">
+                <td><input type="checkbox" value="6"></td>
+                <td>Sam doma</td>
+            </tr>
+            <tr id="7">
+                <td><input type="checkbox" value="7"></td>
+                <td>Den na mrmorot</td>
+            </tr>
+        </table>
+    </div>
+    <div class="buttons">
+        <button id="add">Dodaj</button>
+        <button id="remove">vrati</button>
+    </div>
+    <div class="box">
+        <div id= "cartTitle" class="title">
+            <h1>Mojata kosnicka</h1>
+        </div>
+        <table id="dest" class="selectable">
+
+        </table>
+    </div>
+</div>
+<button id="buy">Kupi filmovi</button>
+<div id="progress"></div>
+<div id="dialog">
+    <h1>Uspesno kupivte <span id="movieCount"></span> filmovi</h1>
+</div>
+<script>
+    $(document).ready(function () {
+        const movies = [
+            {label: "Kum", category: "Drama"},
+            {label: "Forest gamp", category: "Drama"},
+            {label: "Dobriot Vil Hanting", category: "Drama"},
+            {label: "Begstvo od sosenk", category: "Drama"},
+            {label: "Matriks", category: "Naucna fantastika"},
+            {label: "Pocetok", category: "Naucna fantastika"},
+            {label: "Interstellar", category: "Naucna fantastika"},
+            {label: "Maska", category: "Komedija"},
+            {label: "Sam doma", category: "Komedija"},
+            {label: "Den na mrmorot", category: "Komedija"}
+        ]
+        const $search = $("#search");
+        $search.autocomplete({
+            source: movies
+        }).autocomplete("instance")._renderMenu = function( ul, items )
+        {
+            var current_category = " ";
+            $.each( items, function( index, item ) {
+                if(current_category!= item.category){
+                    ul.append("<li><b>" + item.category+ "</b></li>");
+                    current_category = item.category;
+                }
+                ul.append("<li>" + item.label + "</li>");
+            });
+        };
+        $(".selectable").selectable({
+            select: updateProgress
+        })
+        $("#add").click(function(){
+            $("#source").find(".ui-selected").appendTo("#dest").removeClass("ui-selected");
+        })
+        $("#remove").click(function(){
+            $("#dest").find(".ui-selected").appendTo("#source").removeClass("ui-selected");
+        })
+        const $progress = $("#progress");
+        $progress.progressbar({
+            value:0,
+        })
+        function updateProgress() {
+            const $fields = $("#name, #email, #username");
+            let total = 0;
+            const name = $("#name").val();
+            const email = $("#email").val();
+            const username = $("#username").val();
+            if (name !== "") total++;
+            if (email !== "") total++;
+            if (username !== "") total++;
+            const moviesInCartCount = $("#dest tr").length;
+            if (moviesInCartCount>0) total++;
+            let percent = total/4 * 100;
+            if (percent < 50) {
+                $progress.find(".ui-progressbar-value").css({
+                    background: "red"
+                })
+            }
+            else if (percent < 99) {
+                $progress.find(".ui-progressbar-value").css({
+                    background: "yellow"
+                })
+            } else {
+                $progress.find(".ui-progressbar-value").css({
+                    background: "green"
+                })
+            }
+            $progress.progressbar("value", percent);
+        }
+
+        $("input").on("change input", updateProgress);
+        $("#add").on("click", updateProgress);
+        $("#remove").on("click", updateProgress);
+        $("#buy").on("click", function () {
+            const $requiredFields = $("input[required]");
+            let valid = true;
+            for (const requiredField of $requiredFields) {
+                requiredField.classList.remove("redBorder");
+                if (requiredField.value === "") {
+                    requiredField.classList.add("redBorder");
+                    valid = false;
+                }
+            }
+            const $cartTitle = $("#cartTitle");
+            $cartTitle.removeClass("redBorder");
+            const moviesInCartCount = $("#dest tr").length;
+            if (moviesInCartCount === 0) {
+                $cartTitle.addClass("redBorder");
+                valid = false;
+            }
+            if (valid === true) {
+                $dialog.dialog("open");
+            }
+        })
+
+        $dialog = $("#dialog");
+        $dialog.hide();
+        $dialog.dialog({
+            autoOpen: false,
+            modal: true
+        })
+    })
+</script>
+</body>
+</html>

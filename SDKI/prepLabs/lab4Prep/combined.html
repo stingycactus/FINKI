@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Combined - twist 4: autocomplete with categories</title>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <style>
+        body { font-family: sans-serif; }
+        .inputs { margin: 6px 0; }
+        input.invalid { outline: 2px solid red; }
+        #hobbies { list-style: none; padding: 0; }
+        #hobbies li { width: 200px; margin: 4px 0; padding: 5px 10px; border: 1px solid gray; cursor: pointer; }
+        #hobbies .ui-selected { background: orange; color: white; }
+        .actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+        #progress { width: 250px; height: 20px; }
+        #passwordProgress { width: 250px; height: 10px; }
+        #description { width: 300px; min-height: 30px; padding: 6px; border: 1px dotted gray; }
+    </style>
+</head>
+<body>
+
+<h2>Registration</h2>
+
+<div class="inputs"><input type="text" id="username" placeholder="Username" required></div>
+<div class="inputs"><input type="password" id="password" placeholder="Password" required></div>
+<div id="passwordProgress"></div>
+
+<!-- DATEPICKER -->
+<div class="inputs"><input type="text" id="birth" placeholder="Date of birth" required></div>
+
+<!-- AUTOCOMPLETE (+ description box) -->
+<div class="inputs"><input type="text" id="movie" placeholder="Favourite movie"></div>
+<p id="description"></p>
+
+<!-- SELECTABLE -->
+<p>Hobbies:</p>
+<ol id="hobbies">
+    <li class="ui-widget-content">Reading</li>
+    <li class="ui-widget-content">Sport</li>
+    <li class="ui-widget-content">Music</li>
+    <li class="ui-widget-content">Travel</li>
+</ol>
+
+<!-- PROGRESSBAR + button -->
+<div class="actions">
+    <button id="register">Register</button>
+    <div id="progress"></div>
+    <span id="percent">0%</span>
+</div>
+<p id="message"></p>
+
+<!-- DIALOG -->
+<div id="dialog" title="User info">
+    <p>Username: <span id="username-info"></span></p>
+    <p>Birth date: <span id="birth-info"></span></p>
+    <p>Movie: <span id="movie-info"></span></p>
+    <p>Hobbies: <span id="hobbies-info"></span></p>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // 1. DATEPICKER
+        const $birth = $("#birth");
+        $birth.datepicker({
+            changeYear: true,
+            yearRange: "1950:2026",
+            beforeShowDay: function (date) {
+                return [date.getDay() !== 0 && date.getDay() !== 6, ""];
+            }
+        });
+
+        // 2. AUTOCOMPLETE with category headings
+        // the array must be sorted by category, because a heading is written whenever the category changes
+        const movies = [
+            {label: "Avatar", category: "Sci-Fi", desc: "bla bla"},
+            {label: "Interstellar", category: "Sci-Fi", desc: "bla bla"},
+            {label: "Oblivion", category: "Sci-Fi", desc: "bla bla"},
+            {label: "Titanic", category: "Drama", desc: "bla bla"},
+            {label: "Joker", category: "Drama", desc: "bla bla"},
+            {label: "Superbad", category: "Comedy", desc: "bla bla"}
+        ];
+        movies.sort((a, b) => a.category.localeCompare(b.category));   // makes sure of the order
+
+        const $movie = $("#movie");
+        $movie.autocomplete({
+            source: movies,
+            select: function (event, ui) {
+                $("#description").text(ui.item.desc);
+            }
+        });
+        // override how the list is drawn: heading when the category changes
+        $movie.autocomplete("instance")._renderMenu = function (ul, items) {
+            let currentCategory = "";
+            for (const movie of items) {
+                if (movie.category!== currentCategory) {
+                    ul.append(`<li><b>${movie.category}</b></li>`);
+                    currentCategory = movie.category;
+                }
+                this._renderItemData(ul, movie);
+            }
+        }
+
+        // 3. SELECTABLE (stop = a selection just finished, so the progress bar updates)
+        const $hobbies = $("#hobbies");
+        $hobbies.selectable({
+            stop: updateProgress
+        });
+
+        // 4. PROGRESSBAR
+        const $progress = $("#progress");
+        $progress.progressbar({
+            value: 0
+        });
+        $("input").on("input change", updateProgress);
+
+        function updateProgress() {
+            let total = 0;
+            const $fields = $("#username, #password, #birth, #movie");
+            for (const field of $fields) {
+                if (field.value !== "") {
+                    total++;
+                }
+            }
+            if ($("#hobbies .ui-selected").length > 0) {
+                total++;
+            }
+            let percentage = total / ($fields.length + 1) * 100;
+            $progress.progressbar("value", percentage);
+            $("#percent").text(percentage.toFixed(0) + "%");
+        }
+        updateProgress();
+
+        // 5. DIALOG
+        const $dialog = $("#dialog");
+        $dialog.dialog({
+            autoOpen: false
+        });
+
+        const $register = $("#register");
+        $register.on("click", function () {
+            // 1. clear old marks and message
+            $("input").removeClass("invalid");
+            $("#message").text("");
+
+            // 2. mark empty required fields
+            const $required = $("#username, #password, #birth");
+            let empty = 0;
+            for (const field of $required) {
+                if (field.value.trim() === "") {
+                    field.classList.add("invalid");
+                    empty++;
+                }
+            }
+
+            // 3. errors: show them and stop
+            if (empty > 0) {
+                $("#message").css("color", "red").text("Required fields missing: " + empty);
+                return;
+            }
+
+            // 4. valid: fill the dialog and open it
+            let hobbies = [];
+            for (const hobby of $("#hobbies .ui-selected")) {
+                hobbies.push(hobby.textContent);
+            }
+            $("#username-info").text($("#username").val());
+            $("#birth-info").text($("#birth").val());
+            $("#movie-info").text($("#movie").val());
+            $("#hobbies-info").text(hobbies.join(", "));
+            $dialog.dialog("open");
+        });
+
+        // password strength bar
+        const $passwordProgress = $("#passwordProgress");
+        $passwordProgress.progressbar({
+            value: 0
+        });
+        $("#password").on("input", function () {
+            const passwordVal = $("#password").val();
+            let total = 0;
+            if (/[a-zA-Z]/.test(passwordVal)) total++;
+            if (/[0-9]/.test(passwordVal)) total++;
+            if (/[!@#$%^&*()]/.test(passwordVal)) total++;
+            let percentage = total / 3 * 100;
+            $passwordProgress.progressbar("value", percentage);
+        });
+    });
+</script>
+
+</body>
+</html>
