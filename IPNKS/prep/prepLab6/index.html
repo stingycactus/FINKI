@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+    <style>
+        .box {
+            width: 60px;
+            height: 60px;
+            background: red;
+            position: absolute;
+        }
+
+        .container {
+            position: relative;
+        }
+
+        .card {
+            width: 150px;
+            height: 180px;
+        }
+
+        .circle {
+            height: 60px;
+            width: 60px;
+            border-radius: 50px;
+            border: 1px solid black;
+        }
+        .red-circle {
+            background-color: red;
+        }
+        .green-circle {
+            background-color: green;
+        }
+    </style>
+</head>
+<body>
+<div class="box"></div>
+<div id="container" class="container"></div>
+<div class="circle"></div>
+<div class="circle red-circle"></div>
+<div class="circle green-circle"></div>
+<script>
+    // anime.animate(".box", {y: 200, duration: 1000});
+    // anime.animate(".box", {scale: 1.5, backgroundColor: "blue", duration: 800});
+    // anime.animate(".circle", {x: 300, scale: 1.5, duration: 2000});
+    // anime.animate(".red-circle", {
+    //     keyframes: [
+    //         {x: 500, duration: 1000},
+    //         {y: 500, duration: 1000},
+    //         {x: 0, y: 0, duration: 500},
+    //     ]
+    // })
+    anime.createTimeline()
+        .add(".red-circle", {x: 300, duration: 1000})
+        .add(".green-circle", {x: 250, duration: 1500}, "-=600");
+
+    const box = document.querySelector(".box");
+    let position = 0;
+    const interval = setInterval(() => {
+        position += 2;
+        box.style.transform = `translateX(${position}px)`;
+        if (position >= 300) clearInterval(interval);
+    }, 20);
+</script>
+</body>
+</html>

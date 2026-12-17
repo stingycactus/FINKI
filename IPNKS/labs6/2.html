@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+  <style>
+      .frame {
+          border: 1px solid black;
+          width: 400px;
+          height: 400px;
+          padding: 25px;
+          position: relative;
+      }
+
+      .green {
+          background-color: green;
+      }
+
+      .square {
+          height: 50px;
+          width: 50px;
+          position: absolute;
+          left: 50%;
+          top: 50%;
+      }
+      #jump {
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<div class="frame">
+  <div class="green square"></div>
+</div>
+<button id="jump">Jump</button>
+<script>
+  const square = document.querySelector('.square');
+  square.style.backgroundColor = 'green';
+  prevColor = square.style.backgroundColor;
+  console.log(prevColor);
+
+  square.addEventListener('mouseenter', () => {
+    prevColor = square.style.backgroundColor;
+    anime.animate('.square', {
+      backgroundColor: 'orange',
+      rotate: '45deg',
+      duration: 250
+    });
+  });
+  square.addEventListener('mouseleave', () => {
+    console.log(prevColor);
+    anime.animate('.square', {
+      backgroundColor: prevColor,
+      rotate: '-0deg',
+      duration: 250
+    });
+  });
+
+  const jump = document.querySelector('#jump');
+  const colors = ['red', 'blue', 'orange', 'yellow', 'green', 'black', 'gray'];
+  jump.addEventListener("click", () => {
+    let randomWidth = Math.floor((Math.random() * 400) + 1);
+    let randomHeight = Math.floor((Math.random() * 400) + 1);
+    let randomColorIndex = Math.floor(Math.random() * 7);
+    // randomWidth = 400;
+    // randomHeight = 400;
+    console.log(randomWidth);
+    console.log(randomHeight);
+    anime.animate(".square", {
+      left: randomWidth,
+      top: randomHeight,
+      backgroundColor: colors[randomColorIndex],
+      duration: 250
+    })
+  })
+</script>
+</body>
+</html>

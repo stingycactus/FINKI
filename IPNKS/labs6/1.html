@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Title</title>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+  <style>
+      .circle {
+          margin: 20px 0;
+          border-radius: 50%;
+          width: 200px;
+          height: 200px;
+          border: 1px solid black;
+      }
+      .circle:hover {
+          border-radius: 0;
+      }
+      .blue {
+          background-color: blue;
+      }
+  </style>
+</head>
+<body>
+<input type="text">
+<div class="circle blue"></div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.querySelector('input');
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        let inputValue = input.value;
+        if (inputValue === 'up') anime.animate('.circle', { y: "-=50" });
+        else if (inputValue === "down") anime.animate('.circle', { y: "+=50" });
+        else if (inputValue === "left") anime.animate('.circle', { x: "-=50" });
+        else if (inputValue === "right") anime.animate('.circle', { x: "+=50" });
+        else {
+          alert('enter up down left or right');
+        }
+        input.value = '';
+      }
+    });
+    const circle = document.querySelector('.circle');
+    circle.addEventListener("mouseenter", () => {
+      anime.animate(".circle", {
+        borderRadius: "0%",
+        duration:250})
+    })
+    circle.addEventListener("mouseleave", () => {
+      anime.animate(".circle", {borderRadius: "50%", duration:250})
+    })
+  });
+</script>
+</body>
+</html>

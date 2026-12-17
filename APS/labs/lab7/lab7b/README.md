@@ -146,4 +146,23 @@ When a server sends data out of the data centre, the data goes up device by devi
 
 **Explanation of the first test case:** From `H` the data goes to `I`, then `G`, then `F`: that is 3 hops, so print `3 H I G F`. From `E` it goes to `D`, then `F`: `2 E D F`. The main router `F` itself is 0 hops away: `0 F`.
 
-(The full input of the example was not copied, only its explanation, so the outputs are `3 H I G F`, `2 E D F` and `0 F`.)
+**Example:**
+
+```
+input:              output:
+10                  3 H I G F
+F                   2 E D F
+F D L               0 F
+D B L
+B A L
+B C R
+D E R
+F G R
+G I R
+I H L
+I J R
+3
+H
+E
+F
+```
