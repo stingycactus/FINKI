@@ -55,7 +55,7 @@ public class BstDelete {
                 return node;
             }
             if (c<0) node.left = remove(value, node.left);
-            if (c<0) node.right = remove(value, node.right);
+            if (c>0) node.right = remove(value, node.right);
             return node;
         }
 

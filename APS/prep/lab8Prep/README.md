@@ -306,7 +306,7 @@ All four 3-node cases must end as the same tree. If one of them prints `10 20 30
 
 # 7. B-trees (paper only)
 
-Lab code doesn't use B-trees; they show up in theory questions. A **B-tree of order m**:
+Not the same thing as lab 7's `BTree` class: that name is short for **B**inary **Tree**. A **B-tree** is a different structure where each node holds **several keys** and has many children. Labs don't code B-trees; they show up in theory questions. A **B-tree of order m**:
 - Every node holds several sorted keys; a node with `k` keys has `k + 1` children.
 - The root has between 2 and m children (unless it's a leaf); every other inner node has between ⌈m/2⌉ and m.
 - All leaves are on the **same level**, so the tree is always perfectly balanced.
