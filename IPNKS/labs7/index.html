@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script src="https://cdn.plot.ly/plotly-3.3.0.min.js" charset="utf-8"></script>
+</head>
+<body>
+<h1>Bundesliga 2023/24</h1>
+<div id="first"></div>
+<div id="second"></div>
+<script>
+    const url = "https://api.openligadb.de/getbltable/bl1/2023";
+    let teamNames = [];
+    let shortNames = [];
+    let points = [];
+    let goalsScored = [];
+    let goalsConceded = [];
+    fetch(url).then(response => response.json())
+        .then(data => {
+            for (const datum of data) {
+                console.log(datum)
+                teamNames.push(datum.teamName);
+                shortNames.push(datum.shortName)
+                points.push(datum.points);
+                goalsScored.push(datum.goals);
+                goalsConceded.push(datum.opponentGoals);
+            }
+            const firstData = [{
+                x: shortNames,
+                y: points,
+                type: 'bar',
+            }];
+            console.log(firstData);
+            const layout = {
+                title: {text: 'Points per team'},
+                xaxis: {title: {text: 'Team'}},
+                yaxis: {title: {text: 'Points'}},
+            }
+            Plotly.newPlot("first", firstData, layout);
+            const secondData = [
+                {
+                    x: shortNames,
+                    y: goalsScored,
+                    type: 'bar',
+                    name: "Goals Scored",
+                },
+                {
+                    x: shortNames,
+                    y: goalsConceded,
+                    type: 'bar',
+                    name: "Goals Conceded",
+                }
+            ]
+            const layout2 = {
+                title: {text: 'Goals scored and conceded'},
+                xaxis: {title: {text: 'Team'}},
+                yaxis: {title: {text: 'Goals'}},
+            }
+            Plotly.newPlot("second", secondData, layout2);
+        })
+</script>
+</body>
+</html>
