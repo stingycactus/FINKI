@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookshelf practice</title>
+    <!-- same libraries as the auds (aud 9 / book_app) -->
+    <script src="../../jquery/jquery.js"></script>
+    <script src="../../jquery/jquery-ui.js"></script>
+    <link rel="stylesheet" href="../../jquery/jquery-ui.css">
+    <style>
+        .no-close .ui-dialog-titlebar-close {
+            display: none;
+        }
+
+        .box {
+            display: inline-block;
+            vertical-align: top;
+            width: 220px;
+            margin: 10px;
+            padding: 10px;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            min-height: 40px;
+        }
+    </style>
+</head>
+<body>
+<h1>Bookshelf practice</h1>
+
+<!-- Ex 1-2: add a book by ISBN -->
+<div>
+    <label>ISBN:</label> <input type="text" id="isbn">
+    <button id="add">Add book</button>
+</div>
+
+<!-- Ex 5-6: two connected lists -->
+<div class="box"><strong>To read</strong>
+    <ul id="toread"></ul>
+</div>
+<div class="box"><strong>Already read</strong>
+    <ul id="read"></ul>
+</div>
+
+<!-- Ex 3: details panel -->
+<div id="details" class="box">
+    <h3 id="title"></h3>
+    <p id="isbn_book"></p>
+    <p id="publ"></p>
+</div>
+
+<!-- Ex 7: tabs -->
+<div id="tabs">
+    <ul>
+        <li><a href="#tab-1">Shelf</a></li>
+        <li><a href="#tab-2">Stats</a></li>
+        <li><a href="#tab-3">About</a></li>
+    </ul>
+    <div id="tab-1">Your books are above.</div>
+    <div id="tab-2">Stats...</div>
+    <div id="tab-3">Bookshelf practice</div>
+</div>
+
+<!-- Ex 4: rating dialog (hidden until opened) -->
+<div id="rating-form" title="Rate the book">
+    <label for="rating">Rating (1-5)</label> <input type="text" id="rating">
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Ex 2: #add click -> $.ajax (jsonp) to OpenLibrary by ISBN
+        $("#add").click(function () {
+            const isbn = $("#isbn").val();
+            $.ajax({
+                url: "https://openlibrary.org/api/books?bibkeys=ISBN:" + isbn + "&jscmd=details&callback=mycallback",
+                dataType: "jsonp",
+                success: function (data) {
+                    const book = data["ISBN:" + isbn];
+                    if (!book) {
+                        alert("No such book");
+                        return;
+                    }
+                    const publishers = book.details.publishers;
+                    const $li = $(`<li data-isbn="${isbn}" data-publishers="${publishers}">${book.details.title}</li>`).appendTo("#toread");
+                    liMouseOver($li);
+                },
+                error: function () {
+                    alert(`could not load ${isbn}`);
+                }
+            });
+        });
+
+        // Ex 3: hide #details; delegated click on "#toread li, #read li"
+        $("#details").hide();
+        $("#toread, #read").on("click", "li", function () {
+            $("#title").text($(this).text());
+            $("#isbn_book").text($(this).attr("data-isbn"));
+            $("#publ").text($(this).data("publishers"));
+            $("#details").show();
+
+            $("#toread li, #read li").removeClass("ui-state-highlight");
+            $(this).addClass("ui-state-highlight");
+        });
+
+        // Ex 4 + 5: rating dialog and sortable lists
+        let $moved;
+        const $rating = $("#rating");
+        $("#rating-form").dialog({
+            autoOpen: false,
+            modal: true,
+            dialogClass: "no-close",
+            buttons: {
+                Save: function () {
+                    const ratingValue = $rating.val().trim();
+                    if (!$.isNumeric(ratingValue) || ratingValue < 1 || ratingValue > 5) {
+                        alert("Rating must be 1-5");
+                        return;
+                    }
+                    $moved.attr("data-rating", ratingValue);
+                    $(this).dialog("close");
+                },
+                Cancel: function () {
+                    $("#toread").append($moved);
+                    $(this).dialog("close");
+                }
+            },
+            close: function () {
+                $rating.val("");
+            }
+        });
+
+        $("#toread").sortable({
+            connectWith: "#read"
+        }).disableSelection();
+        $("#read").sortable({
+            receive: function (event, ui) {
+                $moved = $(ui.item);
+                $("#rating-form").dialog("open");
+            }
+        }).disableSelection();
+
+        // Ex 6: tooltip with the rating
+        $(document).tooltip({
+            items: "#read li",
+            content: function () {
+                return "Rating: <b>" + $(this).attr("data-rating") + "</b>";
+            }
+        });
+
+        // TODO Ex 7: $("#tabs").tabs with beforeActivate; fill #tab-2 with list counts
+        //   - twist: event "mouseover", list titles of read books
+        $("#tabs").tabs({
+            beforeActivate: function (event, ui) {
+                if (ui.newTab.index() === 1) {
+                    $("#tab-2").text("Read: " + $("#read li").length + ", to read: " + $("#toread li").length);
+                }
+            }
+        });
+
+        // TODO Ex 8: function liMouseOver($items) with .hover -> cursor pointer / auto
+        //   - call it on every new <li> in the ajax success
+        function liMouseOver($items) {
+            $items.hover(
+                function () {
+                    $(this).css("cursor", "pointer");
+                },
+                function () {
+                    $(this).css("cursor", "auto");
+                });
+        }
+
+
+        // TODO Ex 9: final assembly (progress bar read/total, empty ISBN alert)
+    });
+</script>
+</body>
+</html>
