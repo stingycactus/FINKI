@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script src="jquery.js"></script>
+    <script src="jquery-ui.js"></script>
+    <link rel="stylesheet" href="jquery-ui.css">
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        ul {
+            height: 300px;
+            width: 300px;
+            border: 1px solid black;
+
+        }
+
+        .no-close .ui-dialog-titlebar-close {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div id="tabs" style="min-height:5000px">
+    <ul>
+        <li><a href="#tabs-1">Biblioteka</a></li>
+        <li><a href="#tabs-2">Citanje</a></li>
+    </ul>
+
+    <div id="tabs-1">
+        <div class="grid">
+            <div class="left">
+                <p>knigi</p>
+                <ul id="library">
+                    <li data-author="A" data-pagesCount="50">Zlostorsvo i kazna</li>
+                    <li data-author="B" data-pagesCount="75">Stranecot</li>
+                    <li data-author="C" data-pagesCount="100">Zivotinska farma</li>
+                </ul>
+
+                <button id="add">dodadi nova</button>
+            </div>
+            <div class="right">
+                <p>moi knigi</p>
+                <ul id="myLibrary">
+
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="tabs-2">
+        <div class="container" style="float:left">
+            <h1>Cel: 1000 stranici</h1>
+            <p>Vkupno stranici <span id="readPages"></span></p>
+            <p>Potrebno citanje <span id="requiredReading"></span></p>
+            <div class="progressbar"></div>
+            <p>Isploneta cel: <span id="percentProgress"></span></p>
+        </div>
+    </div>
+</div>
+<div id="dialog">
+    <input type="text" id="due">
+</div>
+<div id="addDialog">
+    <input type="text" id="title" placeholder="naslov" required>
+    <input type="text" id="author" placeholder="author" required>
+    <input type="text" id="pagesCount" placeholder="broj na strani" required>
+</div>
+<script>
+    function updateProgress() {
+        let totalPages = 0;
+        const readBooks = document.querySelector("#myLibrary").querySelectorAll("li");
+        for (const readBook of readBooks) {
+            console.log(readBook.dataset.pagescount);
+            totalPages += Number(readBook.dataset.pagescount);
+        }
+        document.querySelector("#readPages").textContent = totalPages;
+        let percentage = totalPages / 1000 * 100;
+        $(".progressbar").progressbar({
+            value: percentage,
+        })
+        document.querySelector("#percentProgress").textContent = percentage;
+    }
+
+    $("#tabs").tabs({
+        beforeActivate: function (event, ui) {
+            if (ui.newTab.index() === 1) {
+                updateProgress();
+            }
+        }
+    });
+    $("#library").sortable({
+        connectWith: "#myLibrary"
+    }).disableSelection();
+    $("#myLibrary").sortable({
+        connectWith: "#library",
+        receive: function (event, ui) {
+            $("#dialog").dialog("open");
+            $(ui).attr("rating", $("#due").val())
+        }
+    }).disableSelection();
+    $("#dialog").dialog({
+        autoOpen: false,
+        modal: true,
+        dialogClass: "no-close",
+        buttons: {
+            Save: function () {
+                const input = $("#due").val();
+                if (input <= 30 && input >= 7) {
+                    $( this ).dialog( "close" );
+                } else {
+                    alert("Greska vnes");
+                    return;
+                }
+            }
+        }
+    })
+    $(document).tooltip({
+        items: "li",
+        content: function () {
+            return "Avtor: <b>" + $(this).attr("data-author") + "</b> <br> Stranici: <b>" + $(this).attr("data-pagesCount") + "</b>";
+        }
+    })
+    $("#addDialog").dialog({
+        autoOpen: false,
+        modal: true,
+        dialogClass: "no-close",
+        buttons: {
+            Save: function () {
+                const title = $("#title").val();
+                const author = $("#author").val();
+                const pagesCount = $("#pagesCount").val();
+                if (pagesCount <= 0) {
+                    alert("vnesi pozitiven broj na strani");
+                    return;
+                }
+                $("#library").append(`<li data-author="${author}" data-pagesCount="${pagesCount}">${title}</li>`)
+            }
+        }
+    })
+    $("li").hover(function () {
+        $(this).css("cursor", "pointer")
+    }, function () {
+        $(this).css("cursor", "auto")
+    });
+    $("#add").click(function () {
+        $("#addDialog").dialog("open");
+    })
+    $(".progressbar").progressbar({
+        value: 0,
+    })
+</script>
+</body>
+</html>
